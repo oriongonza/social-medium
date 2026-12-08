@@ -37,12 +37,17 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Python sidecars: install their `requirements.txt` in a virtual environment. TikTok
 also needs `playwright install chromium`; Instagram/Threads may need a real
-account and cookies.
+account and cookies. The Threads sidecar currently requires **Python 3.12/3.13**
+(pydantic v1); Python 3.14 is not supported by its `threads-api` dependency.
 
 ## Status
 
 The six adapters above have fake-transport tests. Live credentials are supplied
 by the caller and are never stored in this repository.
+
+Live verification so far: Bluesky login/verify and Instagram login/verify, using
+the caller's own accounts and cookies. X, Threads, TikTok and YouTube have not
+been live-verified from this repository yet.
 
 ## Principles
 
