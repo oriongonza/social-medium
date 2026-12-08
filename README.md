@@ -49,6 +49,14 @@ Live verification so far: Bluesky login/verify and Instagram login/verify, using
 the caller's own accounts and cookies. X, Threads, TikTok and YouTube have not
 been live-verified from this repository yet.
 
+## Known limitations
+
+- `twikit` 2.3.3 currently fails against X's frontend with
+  `Couldn't get KEY_BYTE indices`; it needs an upstream fix or a fork.
+- The Threads sidecar needs Python 3.12/3.13 and the pinned pydantic v1 stack.
+- TikTok's uploader returns only a boolean; a fallback local receipt id is used
+  when the post-success scrape cannot find the video id.
+
 ## Principles
 
 - One platform, one maintained client, one wrapper.
