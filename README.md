@@ -14,6 +14,10 @@ await client.verify(session);
 const receipt = await client.post(session, { text: 'hello world' });
 ```
 
+## Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Status
 
 Early. Adapters are added one at a time; see `src/clients/`.
