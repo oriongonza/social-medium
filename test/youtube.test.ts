@@ -245,7 +245,7 @@ describe('youtube client', () => {
     const [params] = agent.insertCalls;
     expect(params).toBeDefined();
     if (params === undefined) throw new Error('expected an insert call');
-    expect(params.part).toEqual(['snippet']);
+    expect(params.part).toEqual(['snippet', 'status']);
     expect(params.requestBody.snippet.title).toBe('My video title');
     expect(params.requestBody.snippet.description).toBe('My video title\nA longer description.');
     expect(params.media.mimeType).toBe('video/mp4');

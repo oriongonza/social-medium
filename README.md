@@ -52,9 +52,15 @@ account and cookies. The Threads sidecar currently requires **Python 3.12/3.13**
 The thirteen adapters above have fake-transport tests. Live credentials are supplied
 by the caller and are never stored in this repository.
 
-Live verification so far: Bluesky, Instagram and YouTube login/verify, using the
-caller's own accounts and cookies/OAuth. X, Threads and TikTok have not been
-live-verified from this repository yet.
+Live receipts: Bluesky, Instagram and YouTube have published `hello world`
+([receipts](docs/LIVE-RECEIPTS.md)). YouTube uploads default to **private**;
+set `options.privacyStatus` to `unlisted` or `public` explicitly. X, Threads,
+TikTok and the newest six adapters have not been live-published yet.
+
+## YouTube privacy
+
+`post()` defaults to `privacyStatus: 'private'`. Pass
+`options: { privacyStatus: 'public' | 'unlisted' }` to override.
 
 ## Known limitations
 

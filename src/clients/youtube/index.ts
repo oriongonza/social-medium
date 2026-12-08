@@ -78,6 +78,7 @@ export interface YouTubeApi {
       readonly part: string[];
       readonly requestBody: {
         readonly snippet: { readonly title: string; readonly description: string };
+        readonly status?: { readonly privacyStatus: 'private' | 'unlisted' | 'public' };
       };
       readonly media: { readonly mimeType: string; readonly body: Readable };
     }): Promise<{ readonly data: YouTubeVideo }>;
@@ -452,14 +453,19 @@ export function createYouTubeClient(options: YouTubeClientOptions = {}): YouTube
       }
 
       const metadata = mapVideoMetadata(input, media);
+      const requestedPrivacy = input.options?.privacyStatus;
+      if (requestedPrivacy !== undefined && !['private', 'unlisted', 'public'].includes(requestedPrivacy)) {
+        throw new SocialMediumError('unsupported', 'YouTube privacyStatus must be private, unlisted or public', 'youtube');
+      }
+      const privacyStatus = (requestedPrivacy ?? 'private') as 'private' | 'unlisted' | 'public';
       const youtube = await createApiForSession(session);
       const body = createReadStream(media.path);
       try {
         const response = await attempt(
           async () =>
             youtube.videos.insert({
-              part: ['snippet'],
-              requestBody: { snippet: metadata },
+              part: ['snippet', 'status'],
+              requestBody: { snippet: metadata, status: { privacyStatus } },
               media: { mimeType: media.mime, body },
             }),
           'rejected',
