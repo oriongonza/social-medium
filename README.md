@@ -34,6 +34,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Instagram | `instagrapi` 3.2.26 | Python sidecar |
 | Threads | `threads-api` 1.2.0 | Python sidecar |
 | TikTok | `tiktok-uploader` 1.2.0 | Python sidecar / Playwright |
+| Reddit | `praw` 8.0.3 | Python sidecar |
 
 Python sidecars: install their `requirements.txt` in a virtual environment. TikTok
 also needs `playwright install chromium`; Instagram/Threads may need a real
@@ -42,7 +43,7 @@ account and cookies. The Threads sidecar currently requires **Python 3.12/3.13**
 
 ## Status
 
-The six adapters above have fake-transport tests. Live credentials are supplied
+The seven adapters above have fake-transport tests. Live credentials are supplied
 by the caller and are never stored in this repository.
 
 Live verification so far: Bluesky, Instagram and YouTube login/verify, using the
@@ -57,6 +58,7 @@ live-verified from this repository yet.
   Its `threads-api` 1.2.0 profile read currently returns an empty response, so a
   captured Threads session can be minted but not verified/uploaded reliably.
 - Facebook has no adapter yet; a browser session is not a Graph API token.
+- Reddit has an adapter (`praw`) but no live account/session has been tested yet.
 - TikTok's uploader returns only a boolean; a fallback local receipt id is used
   when the post-success scrape cannot find the video id.
 

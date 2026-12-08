@@ -6,6 +6,7 @@ import {
   createTikTokClient,
   createXClient,
   createYouTubeClient,
+  createRedditClient,
 } from '../src/clients/index.ts';
 
 describe('client registry', () => {
@@ -17,9 +18,10 @@ describe('client registry', () => {
       createInstagramClient(),
       createThreadsClient(),
       createTikTokClient(),
+      createRedditClient(),
     ];
     expect(clients.map((client) => client.platform).sort()).toEqual([
-      'bluesky', 'instagram', 'threads', 'tiktok', 'x', 'youtube',
+      'bluesky', 'instagram', 'reddit', 'threads', 'tiktok', 'x', 'youtube',
     ]);
     for (const client of clients) {
       expect(client.capabilities.length).toBeGreaterThan(0);

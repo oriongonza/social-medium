@@ -10,3 +10,6 @@ export { createThreadsClient } from './threads/index.ts';
 export type { ThreadsClientOptions, ThreadsRun } from './threads/index.ts';
 export { createTikTokClient } from './tiktok/index.ts';
 export type { TikTokClientOptions, TikTokRun } from './tiktok/index.ts';
+;
+export { createRedditClient } from './reddit/index.ts';
+export type { RedditClientOptions, RedditRun } from './reddit/index.ts';

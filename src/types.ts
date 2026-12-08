@@ -1,4 +1,4 @@
-export type Platform = 'bluesky' | 'x' | 'youtube' | 'instagram' | 'threads' | 'tiktok';
+export type Platform = 'bluesky' | 'x' | 'youtube' | 'instagram' | 'threads' | 'tiktok' | 'reddit';
 
 export type Capability = 'login' | 'verify' | 'post' | 'upload' | 'media' | 'schedule';
 
@@ -22,6 +22,8 @@ export type PostInput = Readonly<{
   text?: string;
   media?: readonly MediaInput[];
   scheduleAt?: string;
+  /** Platform-specific fields (e.g. Reddit subreddit/title). */
+  options?: Readonly<Record<string, string>>;
 }>;
 
 export type Account = Readonly<{
