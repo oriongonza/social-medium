@@ -54,6 +54,9 @@ live-verified from this repository yet.
 - `twikit` 2.3.3 currently fails against X's frontend with
   `Couldn't get KEY_BYTE indices`; it needs an upstream fix or a fork.
 - The Threads sidecar needs Python 3.12/3.13 and the pinned pydantic v1 stack.
+  Its `threads-api` 1.2.0 profile read currently returns an empty response, so a
+  captured Threads session can be minted but not verified/uploaded reliably.
+- Facebook has no adapter yet; a browser session is not a Graph API token.
 - TikTok's uploader returns only a boolean; a fallback local receipt id is used
   when the post-success scrape cannot find the video id.
 
