@@ -1,2 +1,2 @@
-// Each adapter is added here once its wrapper and tests exist.
-export {};
+export { createXClient } from './x/index.ts';
+export type { XClientOptions, XRunner, XSidecarRequest, XSidecarResponse } from './x/index.ts';
