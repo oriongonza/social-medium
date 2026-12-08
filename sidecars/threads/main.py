@@ -324,8 +324,8 @@ async def _handle_verify(request: dict[str, Any]) -> dict[str, Any]:
                 user_id = await api.get_user_id_from_username(api.username)
             else:
                 user_id = api.user_id or account_id
-                # A private read confirms the stored token is still valid.
-                await api.get_user_threads(str(user_id), count=1)
+            # The profile read is the verification; an empty thread list is not
+            # a valid reason to fail a cookie session.
             profile = await api.get_user_profile(str(user_id))
     except SidecarError:
         raise
