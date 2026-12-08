@@ -6,3 +6,7 @@ export { createBlueskyClient, DEFAULT_BLUESKY_SERVICE } from './bluesky/index.ts
 export type { BlueskyClient, BlueskyClientOptions, BlueskyCredentials, BlueskyAgent, BlueskyAgentFactory } from './bluesky/index.ts';
 export { createYouTubeClient } from './youtube/index.ts';
 export type { YouTubeClient, YouTubeClientOptions, YouTubeCredentials, YouTubeOAuthClient, YouTubeApi } from './youtube/index.ts';
+export { createThreadsClient } from './threads/index.ts';
+export type { ThreadsClientOptions, ThreadsRun } from './threads/index.ts';
+export { createTikTokClient } from './tiktok/index.ts';
+export type { TikTokClientOptions, TikTokRun } from './tiktok/index.ts';

@@ -1,0 +1,6 @@
+# threads-api 1.2.0's published wheel metadata only declares aiohttp, but the
+# package imports instagrapi, cryptography and colorama at import time.
+threads-api==1.2.0
+instagrapi>=1.17.13
+cryptography>=41
+colorama>=0.4.6

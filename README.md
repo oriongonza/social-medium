@@ -18,9 +18,25 @@ const receipt = await client.post(session, { text: 'hello world' });
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Adapters
+
+| Platform | Maintained client | Transport |
+|---|---|---|
+| Bluesky | `@atproto/api` 0.33.3 (official) | TypeScript |
+| YouTube | `googleapis` 191.0.0 (official) | TypeScript |
+| X | `twikit` 2.3.3 | Python sidecar |
+| Instagram | `instagrapi` 3.2.26 | Python sidecar |
+| Threads | `threads-api` 1.2.0 | Python sidecar |
+| TikTok | `tiktok-uploader` 1.2.0 | Python sidecar / Playwright |
+
+Python sidecars: install their `requirements.txt` in a virtual environment. TikTok
+also needs `playwright install chromium`; Instagram/Threads may need a real
+account and cookies.
+
 ## Status
 
-Early. Adapters are added one at a time; see `src/clients/`.
+The six adapters above have fake-transport tests. Live credentials are supplied
+by the caller and are never stored in this repository.
 
 ## Principles
 

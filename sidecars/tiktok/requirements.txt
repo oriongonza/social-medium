@@ -1,0 +1,3 @@
+# tiktok-uploader depends on Playwright. Install browser binaries once with:
+#   python3 -m playwright install chromium
+tiktok-uploader==1.2.0
