@@ -14,6 +14,12 @@ await client.verify(session);
 const receipt = await client.post(session, { text: 'hello world' });
 ```
 
+## Install
+
+```sh
+bun add github:oriongonza/social-medium
+```
+
 ## Architecture
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
