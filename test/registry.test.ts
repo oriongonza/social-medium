@@ -7,6 +7,12 @@ import {
   createXClient,
   createYouTubeClient,
   createRedditClient,
+  createFacebookClient,
+  createLinkedInClient,
+  createPinterestClient,
+  createDailymotionClient,
+  createTumblrClient,
+  createVimeoClient,
 } from '../src/clients/index.ts';
 
 describe('client registry', () => {
@@ -19,9 +25,15 @@ describe('client registry', () => {
       createThreadsClient(),
       createTikTokClient(),
       createRedditClient(),
+      createFacebookClient(),
+      createLinkedInClient(),
+      createPinterestClient(),
+      createDailymotionClient(),
+      createTumblrClient(),
+      createVimeoClient(),
     ];
     expect(clients.map((client) => client.platform).sort()).toEqual([
-      'bluesky', 'instagram', 'reddit', 'threads', 'tiktok', 'x', 'youtube',
+      'bluesky', 'dailymotion', 'facebook', 'instagram', 'linkedin', 'pinterest', 'reddit', 'threads', 'tiktok', 'tumblr', 'vimeo', 'x', 'youtube',
     ]);
     for (const client of clients) {
       expect(client.capabilities.length).toBeGreaterThan(0);

@@ -35,6 +35,12 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Threads | `threads-api` 1.2.0 | Python sidecar |
 | TikTok | `tiktok-uploader` 1.2.0 | Python sidecar / Playwright |
 | Reddit | `praw` 8.0.3 | Python sidecar |
+| Facebook | Graph API v23.0 (official REST) | TypeScript |
+| LinkedIn | Posts API `202601` (official REST) | TypeScript |
+| Pinterest | API v5 (official REST) | TypeScript |
+| Tumblr | `tumblr.js` 5.0.1 | TypeScript |
+| Dailymotion | `dailymotion-sdk` 0.1.13 | TypeScript |
+| Vimeo | `@vimeo/vimeo` 3.0.3 | TypeScript |
 
 Python sidecars: install their `requirements.txt` in a virtual environment. TikTok
 also needs `playwright install chromium`; Instagram/Threads may need a real
@@ -43,7 +49,7 @@ account and cookies. The Threads sidecar currently requires **Python 3.12/3.13**
 
 ## Status
 
-The seven adapters above have fake-transport tests. Live credentials are supplied
+The thirteen adapters above have fake-transport tests. Live credentials are supplied
 by the caller and are never stored in this repository.
 
 Live verification so far: Bluesky, Instagram and YouTube login/verify, using the
@@ -59,6 +65,8 @@ live-verified from this repository yet.
   captured Threads session can be minted but not verified/uploaded reliably.
 - Facebook has no adapter yet; a browser session is not a Graph API token.
 - Reddit has an adapter (`praw`) but no live account/session has been tested yet.
+- Facebook, LinkedIn, Pinterest, Tumblr, Dailymotion and Vimeo are code-complete
+  with fake transports; live tokens/accounts have not been exercised yet.
 - TikTok's uploader returns only a boolean; a fallback local receipt id is used
   when the post-success scrape cannot find the video id.
 

@@ -1,4 +1,4 @@
-export type Platform = 'bluesky' | 'x' | 'youtube' | 'instagram' | 'threads' | 'tiktok' | 'reddit';
+export type Platform = 'bluesky' | 'x' | 'youtube' | 'instagram' | 'threads' | 'tiktok' | 'reddit' | 'facebook' | 'pinterest' | 'linkedin' | 'tumblr' | 'dailymotion' | 'vimeo';
 
 export type Capability = 'login' | 'verify' | 'post' | 'upload' | 'media' | 'schedule';
 
