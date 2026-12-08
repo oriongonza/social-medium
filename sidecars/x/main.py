@@ -217,13 +217,27 @@ async def _login(credentials: dict[str, Any]) -> dict[str, Any]:
             raise SidecarError('auth', 'credentials.password is required')
 
     client = Client('en-US')
-    await client.login(
-        auth_info_1=username or email or '',
-        auth_info_2=email if username is not None else None,
-        password=password or '',
-        totp_secret=totp_secret,
-        cookies_file=cookies_file,
-    )
+    if cookies_file is not None and password is None:
+        # A cookie-file login is a session restore, not a credential login.
+        try:
+            with open(cookies_file, 'r', encoding='utf-8') as handle:
+                cookies = json.load(handle)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise SidecarError('auth', 'cookies file is not a valid JSON object') from exc
+        if not isinstance(cookies, dict) or not all(
+            isinstance(key, str) and isinstance(value, str)
+            for key, value in cookies.items()
+        ):
+            raise SidecarError('auth', 'cookies file must map cookie names to strings')
+        client.set_cookies(cookies)
+    else:
+        await client.login(
+            auth_info_1=username or email or '',
+            auth_info_2=email if username is not None else None,
+            password=password or '',
+            totp_secret=totp_secret,
+            cookies_file=cookies_file,
+        )
     # Resolves the authenticated account, including after a cookie-file login.
     user = await client.user()
     return {'ok': True, 'session': _session_payload(client, user)}
