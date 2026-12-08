@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import {
   SocialMediumError,
   type Account,
@@ -67,6 +69,10 @@ export type InstagramClientOptions = Readonly<{
   /** Per-request sidecar timeout, default 120 seconds. */
   timeoutMs?: number;
 }>;
+
+const DEFAULT_SCRIPT_PATH = fileURLToPath(
+  new URL('../../../sidecars/instagram/main.py', import.meta.url),
+);
 
 const ERROR_KINDS = [
   'auth',
@@ -222,7 +228,7 @@ function parseSidecarResponse(stdout: string): InstagramResponse {
 
 function spawnRun(options: InstagramClientOptions): InstagramRun {
   const python = options.python ?? 'python3';
-  const script = options.script ?? 'sidecars/instagram/main.py';
+  const script = options.script ?? DEFAULT_SCRIPT_PATH;
   const timeoutMs = options.timeoutMs ?? 120_000;
 
   return async (request) => {
