@@ -25,6 +25,10 @@ import logging
 import os
 import re
 import sys
+import time
+import urllib.parse
+import urllib.request
+import uuid
 from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from typing import Any, Iterable
@@ -291,6 +295,88 @@ def _login_with_cookies(
     return {"accountId": str(user_id), "material": material}
 
 
+def _http_json(url: str, token: str, *, timeout: int = 30) -> dict[str, Any]:
+    headers = _auth_headers(token)
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        body = response.read().decode("utf-8")
+    value = json.loads(body)
+    if not isinstance(value, dict):
+        raise SidecarError("verification", "Threads returned a non-object response")
+    return value
+
+
+def _cookie_verify(account_id: str, material: dict[str, Any]) -> dict[str, Any]:
+    token = material.get("token")
+    if not isinstance(token, str) or not token:
+        raise SidecarError("auth", "session has no IGT token")
+    user_id = str(material.get("userId") or account_id)
+    value = _http_json(f"https://i.instagram.com/api/v1/users/{user_id}/info/", token)
+    user = value.get("user")
+    if not isinstance(user, dict):
+        raise SidecarError("verification", "Threads user info returned no user")
+    handle = user.get("username")
+    if not isinstance(handle, str) or not handle:
+        raise SidecarError("verification", "Threads user info returned no username")
+    return {"ok": True, "account": {"accountId": str(user.get("pk") or user_id), "handle": handle}}
+
+
+def _cookie_post(account_id: str, material: dict[str, Any], post: dict[str, Any]) -> dict[str, Any]:
+    token = material.get("token")
+    if not isinstance(token, str) or not token:
+        raise SidecarError("auth", "session has no IGT token")
+    user_id = str(material.get("userId") or account_id)
+    text = post.get("text")
+    if not isinstance(text, str) or not text.strip():
+        raise SidecarError("rejected", "text post requires non-empty text")
+    if post.get("media"):
+        raise SidecarError("unsupported", "cookie-session image posts are not implemented yet")
+    payload = {
+        "text_post_app_info": {"reply_control": 0},
+        "timezone_offset": str(-time.timezone if time.timezone else 0),
+        "source_type": "4",
+        "caption": text,
+        "_uid": user_id,
+        "device_id": f"android-{uuid.uuid4().hex}",
+        "upload_id": int(time.time()),
+        "device": {
+            "manufacturer": "Google",
+            "model": "Pixel 6",
+            "android_version": 33,
+            "android_release": "13",
+            "os_type": "android",
+            "app_version": "289.0.0.77.109",
+            "software_version": "289.0.0.77.109",
+        },
+        "publish_mode": "text_post",
+    }
+    encoded = urllib.parse.quote(json.dumps(payload, separators=(",", ":")), safe="!~*'()")
+    body = f"signed_body=SIGNATURE.{encoded}".encode("utf-8")
+    headers = _auth_headers(token)
+    headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
+    req = urllib.request.Request(
+        "https://i.instagram.com/api/v1/media/configure_text_only_post/",
+        data=body,
+        headers=headers,
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as response:
+        value = json.loads(response.read().decode("utf-8"))
+    media = value.get("media") if isinstance(value, dict) else None
+    if not isinstance(media, dict):
+        raise SidecarError("rejected", "Threads create post returned no media")
+    media_id = media.get("pk") or media.get("id")
+    code = media.get("code")
+    return {
+        "ok": True,
+        "receipt": {
+            "remoteId": str(media_id or code or ""),
+            "url": f"https://www.threads.com/@{material.get('username', 'me')}/post/{code}" if code else "https://www.threads.com/",
+            "publishedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        }
+    }
+
+
 async def _handle_login(request: dict[str, Any]) -> dict[str, Any]:
     credentials = _credentials(request)
     username = (
@@ -315,6 +401,8 @@ async def _handle_login(request: dict[str, Any]) -> dict[str, Any]:
 
 async def _handle_verify(request: dict[str, Any]) -> dict[str, Any]:
     account_id, material = _session(request, "verification")
+    if material.get("token"):
+        return _cookie_verify(account_id, material)
     secrets = _secret_values(material)
     api: Any = None
     try:
@@ -348,6 +436,9 @@ async def _handle_verify(request: dict[str, Any]) -> dict[str, Any]:
 
 async def _handle_post(request: dict[str, Any]) -> dict[str, Any]:
     account_id, material = _session(request, "auth")
+    if material.get("token"):
+        post = _record(request.get("post") or {}, "post")
+        return _cookie_post(account_id, material, post)
     text, media = _post_input(request)
     secrets = _secret_values(material)
 
