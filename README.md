@@ -67,8 +67,9 @@ TikTok and the newest six adapters have not been live-published yet.
 - `twikit` 2.3.3 currently fails against X's frontend with
   `Couldn't get KEY_BYTE indices`; it needs an upstream fix or a fork.
 - The Threads sidecar needs Python 3.12/3.13 and the pinned pydantic v1 stack.
-  Its `threads-api` 1.2.0 profile read currently returns an empty response, so a
-  captured Threads session can be minted but not verified/uploaded reliably.
+  Cookie sessions use the private Threads/Instagram API directly; a captured
+  session can verify, but posting currently returns `login_required` once the
+  Threads session expires. Re-login on threads.com is required.
 - Facebook has no adapter yet; a browser session is not a Graph API token.
 - Reddit has an adapter (`praw`) but no live account/session has been tested yet.
 - Facebook, LinkedIn, Pinterest, Tumblr, Dailymotion and Vimeo are code-complete
