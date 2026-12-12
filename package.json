@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "A client of clients: one maintained client per social platform, behind one interface.",
   "type": "module",
+  "exports": "./src/clients/index.ts",
   "license": "MIT",
   "scripts": {
     "test": "bun test",
