@@ -32,7 +32,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | YouTube | `googleapis` 191.0.0 (official) | TypeScript |
 | X | `twikit` 2.3.3 | Python sidecar |
 | Instagram | `instagrapi` 3.2.26 | Python sidecar |
-| Threads | `threads-api` 1.2.0 | Python sidecar |
+| Threads | Threads API v1.0 (official REST) or `threads-api` 1.2.0 | TypeScript or Python sidecar |
 | TikTok | `tiktok-uploader` 1.2.0 | Python sidecar / Playwright |
 | Reddit | `praw` 8.0.3 | Python sidecar |
 | Facebook | Graph API v23.0 (official REST) | TypeScript |
@@ -42,9 +42,13 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Dailymotion | `dailymotion-sdk` 0.1.13 | TypeScript |
 | Vimeo | `@vimeo/vimeo` 3.0.3 | TypeScript |
 
-Python sidecars: install their `requirements.txt` in a virtual environment. TikTok
-also needs `playwright install chromium`; Instagram/Threads may need a real
-account and cookies. The Threads sidecar currently requires **Python 3.12/3.13**
+Install each Python sidecar's `requirements.txt` in its own virtual environment
+and pass that environment's Python executable as the client's `python` option.
+The Instagram and Threads sidecars pin incompatible versions of `instagrapi`.
+TikTok also needs `playwright install chromium`. Threads text posts can use
+`createThreadsClient().login({ accessToken })` with a Threads user token
+granted `threads_basic` and `threads_content_publish`. The legacy Threads
+sidecar currently requires **Python 3.12/3.13**
 (pydantic v1); Python 3.14 is not supported by its `threads-api` dependency.
 
 ## Status
@@ -66,7 +70,7 @@ TikTok and the newest six adapters have not been live-published yet.
 
 - `twikit` 2.3.3 currently fails against X's frontend with
   `Couldn't get KEY_BYTE indices`; it needs an upstream fix or a fork.
-- The Threads sidecar needs Python 3.12/3.13 and the pinned pydantic v1 stack.
+- The legacy Threads sidecar needs Python 3.12/3.13 and the pinned pydantic v1 stack.
   Cookie sessions use the private Threads/Instagram API directly; a captured
   session can verify, but posting currently returns `login_required` once the
   Threads session expires. Re-login on threads.com is required.
