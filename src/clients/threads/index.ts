@@ -1,4 +1,5 @@
 import { SocialMediumError } from '../../types.ts';
+import { createThreadsGraphRun } from './graph.ts';
 import type {
   Account,
   Capability,
@@ -60,6 +61,8 @@ export type ThreadsRun = (request: ThreadsSidecarRequest) => Promise<unknown>;
 export interface ThreadsClientOptions {
   /** Replace the sidecar transport (used by tests to avoid Python/network). */
   readonly run?: ThreadsRun;
+  /** Fetch implementation for the official access-token transport. */
+  readonly fetch?: typeof fetch;
   /** Python executable. Defaults to `python3`. */
   readonly command?: string;
   /** Sidecar script. Defaults to `sidecars/threads/main.py` next to this module. */
@@ -312,19 +315,23 @@ function spawnRun(options: {
 /**
  * Create the Threads adapter.
  *
- * By default each call spawns `python3 sidecars/threads/main.py` and exchanges
- * one JSON line over stdin/stdout. Pass `run` to inject a different transport.
+ * Access-token sessions use the official Threads API. Cookie and password
+ * sessions use the legacy sidecar. Pass `run` to inject a different transport.
  */
 export function createThreadsClient(
   options: ThreadsClientOptions = {},
 ): SocialClient {
-  const run =
-    options.run ??
-    spawnRun({
-      command: options.command ?? DEFAULT_COMMAND,
-      scriptPath: options.scriptPath ?? DEFAULT_SCRIPT_PATH,
-      timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-    });
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const graphRun = createThreadsGraphRun(options.fetch ?? fetch, timeoutMs);
+  const legacyRun = spawnRun({
+    command: options.command ?? DEFAULT_COMMAND,
+    scriptPath: options.scriptPath ?? DEFAULT_SCRIPT_PATH,
+    timeoutMs,
+  });
+  const run: ThreadsRun = options.run ?? ((request) => {
+    const material = request.action === 'login' ? request.credentials : request.session.material;
+    return Object.hasOwn(material, 'accessToken') ? graphRun(request) : legacyRun(request);
+  });
 
   return {
     platform: PLATFORM,
@@ -346,6 +353,9 @@ export function createThreadsClient(
 
     async post(session: Session, input: PostInput): Promise<Receipt> {
       const payload = sessionPayload(session);
+      if (Object.hasOwn(payload.material, 'accessToken') && input.scheduleAt) {
+        throw new SocialMediumError('unsupported', 'Threads access-token posting does not support scheduling', PLATFORM);
+      }
       const post = postPayload(input);
       if (!post.text?.trim() && (post.media ?? []).length === 0) {
         throw new SocialMediumError(

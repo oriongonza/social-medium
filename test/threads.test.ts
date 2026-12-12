@@ -12,6 +12,34 @@ const SESSION: Session = {
   material: { token: 'token-42', userId: '42', username: 'ada' },
 };
 
+test('Threads access-token sessions verify and publish text without Python', async () => {
+  const calls: Request[] = [];
+  const replies = [
+    { id: '42', username: 'ada' },
+    { id: '42', username: 'ada' },
+    { id: 'container-1' },
+    { id: 'post-1' },
+  ];
+  const client = createThreadsClient({
+    command: 'python-should-not-run',
+    fetch: Object.assign(async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      calls.push(new Request(input, init));
+      return Response.json(replies[calls.length - 1]);
+    }, { preconnect: fetch.preconnect }),
+  });
+  const session = await client.login({ accessToken: 'test-token' });
+  expect(await client.verify(session)).toEqual({ accountId: '42', handle: 'ada' });
+  expect((await client.post(session, { text: 'hello world' })).remoteId).toBe('post-1');
+  expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
+    '/v1.0/me', '/v1.0/me', '/v1.0/42/threads', '/v1.0/42/threads_publish',
+  ]);
+  expect(calls.map((call) => call.headers.get('authorization'))).toEqual(
+    Array(4).fill('Bearer test-token'),
+  );
+  expect(await calls[2]?.text()).toBe('media_type=TEXT&text=hello+world');
+  expect(await calls[3]?.text()).toBe('creation_id=container-1');
+});
+
 function collector(responses: readonly unknown[]): {
   run: ThreadsRun;
   requests: ThreadsSidecarRequest[];
