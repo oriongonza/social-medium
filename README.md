@@ -42,7 +42,10 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Dailymotion | `dailymotion-sdk` 0.1.13 | TypeScript |
 | Vimeo | `@vimeo/vimeo` 3.0.3 | TypeScript |
 
-Python sidecars: install their `requirements.txt` in a virtual environment. TikTok
+Install each Python sidecar's `requirements.txt` in its own virtual environment
+and pass that environment's Python executable as the client's `python` option.
+The Instagram and Threads sidecars pin incompatible versions of `instagrapi`.
+TikTok
 also needs `playwright install chromium`; Instagram/Threads may need a real
 account and cookies. The Threads sidecar currently requires **Python 3.12/3.13**
 (pydantic v1); Python 3.14 is not supported by its `threads-api` dependency.
