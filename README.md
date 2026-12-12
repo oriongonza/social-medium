@@ -7,17 +7,19 @@ The goal is to unify authentication, verification and posting without
 reimplementing every platform's private API. Each platform lives in its own
 adapter; official clients are preferred.
 
-```ts
-const client = clients.bluesky;
-const session = await client.login({ identifier, password });
-await client.verify(session);
-const receipt = await client.post(session, { text: 'hello world' });
-```
-
 ## Install
 
 ```sh
 bun add github:oriongonza/social-medium
+```
+
+```ts
+import { createBlueskyClient } from 'social-medium';
+
+const client = createBlueskyClient();
+const session = await client.login({ identifier, password });
+await client.verify(session);
+const receipt = await client.post(session, { text: 'hello world' });
 ```
 
 ## Architecture
@@ -70,7 +72,7 @@ TikTok and the newest six adapters have not been live-published yet.
   Cookie sessions use the private Threads/Instagram API directly; a captured
   session can verify, but posting currently returns `login_required` once the
   Threads session expires. Re-login on threads.com is required.
-- Facebook has no adapter yet; a browser session is not a Graph API token.
+- Facebook posting requires a Graph API page access token.
 - Reddit has an adapter (`praw`) but no live account/session has been tested yet.
 - Facebook, LinkedIn, Pinterest, Tumblr, Dailymotion and Vimeo are code-complete
   with fake transports; live tokens/accounts have not been exercised yet.
